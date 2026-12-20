@@ -1,6 +1,8 @@
 import time
 import webbrowser
 import sys
+import os 
+os.system("")
 BLUE = "\033[94m"
 CYAN = "\033[96m"
 WHITE = "\033[97m"
