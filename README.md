@@ -31,7 +31,7 @@ A fast, lightweight Python CLI utility for checking username availability and ru
 
 1. **Clone the repo:**
    ```bash
-   git clone https://github.com/TracyByte-Osint/NickScope
+   git clone https://github.com/TraceByte-Osint/NickScope
    cd NickScope
    ```
 
