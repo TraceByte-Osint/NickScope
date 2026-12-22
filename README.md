@@ -1,54 +1,55 @@
 # NickScope v3.0 🔍
 
-A lightweight, fast, browser-based Nickname Reconnaissance & OSINT Launcher written in pure Python.
+A fast, lightweight Python CLI utility for checking username availability and running OSINT lookups across major social platforms.
 
-**NickScope** automates manual OSINT username searches by opening targeted search queries and Google Dorks directly in your active web browser—bypassing aggressive anti-bot blocks and rate limits common to headless CLI checkers.
+**NickScope** combines automated HTTP checks with targeted Google Dorks and an interactive browser fallback to find accounts while bypassing basic anti-bot blocks.
 
----
+## ✨ Key Capabilities
 
-## ✨ Features
+* **Automated HTTP Checks:** Runs background requests via `cloudscraper` and `fake-useragent` to verify profiles without flooding your browser with tabs.
+* **Smart Status & Text Filtering:** Inspects HTTP response codes (`200`, `403`, `404`) and scans page content (including Reddit's JSON endpoint) for missing-account messages to cut down false positives.
+* **Google Dork Queries:** Launches exact-match Google searches for platforms with strict anti-scraping rules.
+* **Interactive Deep Search Fallback:** Prompts `Matches? y/n` after the initial scan—entering `n` opens manual browser search tabs across every platform.
+* **Kali-Style Terminal UI:** Features custom ANSI colors (with native Windows CMD support) and smooth typewriter output.
 
-* **Zero Dependencies:** Built strictly with Python's standard library (`sys`, `time`, `webbrowser`). No `pip install` required.
-* **Anti-Bot Friendly:** Uses your active browser session instead of headless HTTP requests.
-* **Targeted Google Dorks:** Pre-configured exact-match search queries for platforms with strict scraping protections.
-* **Kali-Inspired CLI:** Clean terminal interface with custom ANSI colors and smooth typing animation.
+## 🌐 Covered Platforms
 
----
+### Automated HTTP Check + Browser Fallback:
+* **Facebook** (Direct profile check + internal search)
+* **TikTok** (Direct `@username` check + user search)
+* **YouTube** (Direct `@username` check + channel search)
+* **Reddit** (JSON metadata endpoint + Google Dork)
+* **GitHub** (Direct profile check + Google Dork)
 
-## 🌐 Supported Platforms
+### Google Dork Tabs:
+* **Instagram** (`site:instagram.com`)
+* **X / Twitter** (`site:x.com`)
+* **VK** (`site:vk.ru`)
+* **Global Search** (Exact-match web search)
 
-* **Facebook** (Direct platform search)
-* **TikTok** (Direct user search)
-* **YouTube** (Direct channel & video search)
-* **Reddit** (Google Dork exact match)
-* **GitHub** (Google Dork exact match)
-* **Instagram** (Google Dork exact match)
-* **X (Twitter)** (Google Dork exact match)
-* **VK** (Google Dork exact match)
+## 🚀 Setup & Usage
 
----
-
-## 🚀 Installation & Usage
-
-1. **Clone the repository:**
+1. **Clone the repo:**
    ```bash
    git clone https://github.com
    cd NickScope
    ```
 
-2. **Run the tool:**
+2. **Install dependencies:**
    ```bash
-   python3 main.py
+   pip install -r requirements.txt
    ```
 
-3. **Enter the target nickname** into the prompt and let NickScope launch the browser tabs automatically.
+3. **Run the script:**
+   ```bash
+   python main.py
+   ```
+   *(Use `python3 main.py` on Linux or macOS)*
 
----
+4. **Type the target username** at the prompt to start the automated checks and open search tabs.
 
-## ⚠️ Disclaimer
+## ⚠ Disclaimer
 
-This tool is created **for educational and ethical OSINT research purposes only**. The developer is not responsible for any misuse of this software.
-
----
+This project is intended **strictly for educational purposes and ethical OSINT research**. The author assumes no liability for misuse of this tool.
 
 **Created by TraceByte**
