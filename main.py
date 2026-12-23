@@ -134,7 +134,7 @@ if inp2 == "y":
     sys.exit()
 elif inp2 == "n":
     print("\nRunning deep search...")
-    print("[*] Opening Facebook...")
+    print("Opening Facebook...")
     webbrowser.open("https://www.facebook.com/search/top/?q=" + inp)
     time.sleep(3)
     print("Opening TikTok...")
