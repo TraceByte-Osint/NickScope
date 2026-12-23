@@ -2,11 +2,6 @@ import sys
 import time
 import os
 from playwright.sync_api import sync_playwright
-os.system("")
-BLUE = "\033[94m"
-CYAN = "\033[96m"
-WHITE = "\033[97m"
-RESET = "\033[0m"
 def slow(text):
     for char in text:
         sys.stdout.write(char)
