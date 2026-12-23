@@ -2,14 +2,8 @@ import sys
 import time
 import os
 from playwright.sync_api import sync_playwright
-def slow(text):
-    for char in text:
-        sys.stdout.write(char)
-        sys.stdout.flush()
-        time.sleep(0.02)
-    print()
 def save_facebook_session():
-    slow(f"\n{BLUE}  [*] {CYAN}Launching browser for Facebook authentication...{RESET}")
+    print("launching Browser")
     with sync_playwright() as p:
         try:
             browser = p.chromium.launch(
@@ -28,10 +22,10 @@ def save_facebook_session():
         )
         page = context.new_page()
         page.goto("https://facebook.com")
-        slow(f"{BLUE}  [!] {WHITE}Please log in to your Facebook account in the opened browser window.{RESET}")
-        input(f"\n{BLUE}  [+] {CYAN}Press ENTER here after you have successfully logged in...{RESET}")
+        print("Please log in to your Facebook account in the opened browser window.")
+        input("[+] Press ENTER here after you have successfully logged in...")
         context.storage_state(path="fb_state.json")
-        slow(f"{BLUE}  [+] {CYAN}Session successfully saved to {WHITE}fb_state.json{CYAN}!{RESET}")
+        print("[+] Session successfully saved to fb_state.json!")
         browser.close()
 if __name__ == "__main__":
     save_facebook_session()
