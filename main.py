@@ -52,28 +52,28 @@ with sync_playwright() as p:
         page_text = page.inner_text("body").lower()
         status = response.status if response else 0
         if status == 404 or any(phrase in page_text for phrase in error_facebook):
-            print(f"[-] Facebook not found ({status})")
+            print(f"Facebook not found ({status})")
         elif "login" in page.url.lower() or "log into facebook" in page_text:
-            print("[!] Facebook login required (run login_fb.py)")
+            print("Facebook login required (run login_fb.py)")
         elif status == 200:
-            print(f"[+] Facebook found: {facebook}")
+            print(f"Facebook found: {facebook}")
         else:
-            print(f"[?] Facebook status: {status}")
+            print(f"Facebook status: {status}")
     except Exception as e:
-        print(f"[!] Facebook error: {e}")
+        print(f"Facebook error: {e}")
     try:
         response = page.goto(tiktok, wait_until="domcontentloaded", timeout=15000)
         page.wait_for_timeout(2500)
         page_text = page.inner_text("body").lower()
         status = response.status if response else 0
         if status == 404 or any(phrase in page_text for phrase in error_tiktok):
-            print(f"[-] TikTok not found ({status})")
+            print(f"TikTok not found ({status})")
         elif status == 200:
-            print(f"[+] TikTok found: {tiktok}")
+            print(f"TikTok found: {tiktok}")
         else:
-            print(f"[?] TikTok status: {status}")
+            print(f"TikTok status: {status}")
     except Exception as e:
-        print(f"[!] TikTok error: {e}")
+        print(f"TikTok error: {e}")
     browser.close()
 scraper = cloudscraper.create_scraper(browser={"browser": "chrome", "platform": "windows", "desktop": True})
 try:
@@ -81,84 +81,84 @@ try:
     page_text = response.text.lower()
 
     if response.status_code in (400, 403, 429):
-        print(f"[!] YouTube blocked ({response.status_code})")
+        print(f"YouTube blocked ({response.status_code})")
     elif response.status_code == 404 or any(phrase in page_text for phrase in error_phrases):
-        print(f"[-] YouTube not found ({response.status_code})")
+        print(f"YouTube not found ({response.status_code})")
     elif response.status_code == 200:
-        print(f"[+] YouTube found: {youtube}")
+        print(f"YouTube found: {youtube}")
     else:
-        print(f"[?] YouTube status: {response.status_code}")
+        print(f"YouTube status: {response.status_code}")
 except Exception as e:
-    print(f"[!] YouTube error: {e}")
+    print(f"YouTube error: {e}")
 try:
     response = scraper.get(reddit, timeout=10)
     page_text = response.text.lower()
     if response.status_code in (400, 403, 429):
-        print(f"[!] Reddit blocked ({response.status_code})")
+        print(f"Reddit blocked ({response.status_code})")
     elif response.status_code == 404 or any(phrase in page_text for phrase in error_reddit):
-        print(f"[-] Reddit not found ({response.status_code})")
+        print(f"Reddit not found ({response.status_code})")
     elif response.status_code == 200:
-        print(f"[+] Reddit found: https://reddit.com{inp}")
+        print(f"Reddit found: https://reddit.com{inp}")
     else:
-        print(f"[?] Reddit status: {response.status_code}")
+        print(f"Reddit status: {response.status_code}")
 except Exception as e:
-    print(f"[!] Reddit error: {e}")
+    print(f"Reddit error: {e}")
 try:
     response = scraper.get(github, timeout=10)
     page_text = response.text.lower()
 
     if response.status_code in (400, 403, 429):
-        print(f"[!] GitHub blocked ({response.status_code})")
+        print(f"GitHub blocked ({response.status_code})")
     elif response.status_code == 404 or any(phrase in page_text for phrase in error_phrases):
-        print(f"[-] GitHub not found ({response.status_code})")
+        print(f"GitHub not found ({response.status_code})")
     elif response.status_code == 200:
-        print(f"[+] GitHub found: {github}")
+        print(f"GitHub found: {github}")
     else:
-        print(f"[?] GitHub status: {response.status_code}")
+        print(f"GitHub status: {response.status_code}")
 except Exception as e:
-    print(f"[!] GitHub error: {e}")
-print("[*] Opening Instagram...")
+    print(f"GitHub error: {e}")
+print("Opening Instagram...")
 webbrowser.open(f'https://www.google.com/search?q=site:instagram.com "{inp}"')
 time.sleep(3)
-print("[*] Opening Twitter...")
+print("Opening Twitter...")
 webbrowser.open(f'https://www.google.com/search?q=site:x.com "{inp}"')
 time.sleep(3)
-print("[*] Opening VK...")
+print("Opening VK...")
 webbrowser.open(f'https://www.google.com/search?q=site:vk.ru "{inp}"')
 time.sleep(3)
-print("[*] Opening Global Search...")
+print("Opening Global Search...")
 webbrowser.open(f'https://www.google.com/search?q="{inp}"')
 time.sleep(3)
 inp2 = input("\nMatches found? (y/n): ").strip().lower()
 if inp2 == "y":
     sys.exit()
 elif inp2 == "n":
-    print("\n[*] Running deep search...")
+    print("\nRunning deep search...")
     print("[*] Opening Facebook...")
     webbrowser.open("https://www.facebook.com/search/top/?q=" + inp)
     time.sleep(3)
-    print("[*] Opening TikTok...")
+    print("Opening TikTok...")
     webbrowser.open("https://www.tiktok.com/search/user?lang=en&q=" + inp)
     time.sleep(3)
-    print("[*] Opening YouTube...")
+    print("Opening YouTube...")
     webbrowser.open("https://www.youtube.com/results?search_query=" + inp)
     time.sleep(3)
-    print("[*] Opening Reddit...")
+    print("Opening Reddit...")
     webbrowser.open(f'https://www.google.com/search?q=site:reddit.com "{inp}"')
     time.sleep(3)
-    print("[*] Opening GitHub...")
+    print("Opening GitHub...")
     webbrowser.open(f'https://www.google.com/search?q=site:github.com "{inp}"')
     time.sleep(3)
-    print("[*] Opening Instagram...")
+    print("Opening Instagram...")
     webbrowser.open(f'https://www.google.com/search?q=site:instagram.com "{inp}"')
     time.sleep(3)
-    print("[*] Opening Twitter...")
+    print("Opening Twitter...")
     webbrowser.open(f'https://www.google.com/search?q=site:x.com "{inp}"')
     time.sleep(3)
-    print("[*] Opening VK...")
+    print("Opening VK...")
     webbrowser.open(f'https://www.google.com/search?q=site:vk.ru "{inp}"')
     time.sleep(3)
-    print("[*] Opening Global Search...")
+    print("Opening Global Search...")
     webbrowser.open(f'https://www.google.com/search?q="{inp}"')
     time.sleep(3)
     input("\nPress Enter to exit...")
