@@ -1,9 +1,8 @@
 import time
 import webbrowser
 import sys
-import fake_useragent
 import cloudscraper
-from fake_useragent import UserAgent
+from playwright.sync_api import sync_playwright
 import os 
 os.system("")
 BLUE = "\033[94m"
@@ -34,79 +33,95 @@ print(LOGO)
 slow(f"{CYAN}  [!] {WHITE}Please Open WebBrowser!{RESET}")
 inp = input(f"\n{BLUE}  ┌──({CYAN}NickScope{BLUE})-[{WHITE}TypeNickName{BLUE}]\n  └─{CYAN}❯ {WHITE}").strip()
 print(RESET, end="")
-facebook = "https://facebook.com/" + inp
-tiktok = "https://www.tiktok.com/@" + inp
-youtube = "https://www.youtube.com/@" + inp
-reddit = "https://www.reddit.com/user/" + inp + "/about.json"
-github = "https://github.com/" + inp
+if not inp:
+    slow(f"{BLUE}  [-] {WHITE}Nickname cannot be empty.{RESET}")
+    sys.exit()
+facebook = f"https://facebook.com/{inp}"
+tiktok = f"https://tiktok.com/@{inp}"
+youtube = f"https://youtube.com/@{inp}"
+reddit = f"https://reddit.com/user/{inp}/about.json"
+github = f"https://github.com/{inp}"
 error_phrases = ["page not found", "страница не найдена", "пользователь не найден"]
-error_tiktok = ["looking for videos? try browsing our trending creators, hashtags, and sounds.", "couldn't find this account"]
-error_facebook = ["typically, this occurs either then, or when an individual shares with only a small group", "page isn't available"]
+error_tiktok = ["couldn't find this account"]
+error_facebook = ["this content isn't available right now", "when this happens, it's usually because the owner only shared it with a small group of people, changed who can see it or it's been deleted."]
 error_reddit = ["this user has deleted their account.", "sorry, nobody on reddit goes by that name.", '"error": 404']
-ua = UserAgent(fallback="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-headers = {"User-Agent": ua.random}
+with sync_playwright() as p:
+    browser = p.chromium.launch(
+        headless=True,
+        args=["--disable-blink-features=AutomationControlled"]
+    )
+    state_file = "fb_state.json" if os.path.exists("fb_state.json") else None
+    context = browser.new_context(
+        storage_state=state_file,
+        user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        locale="en-US"
+    )
+    page = context.new_page()
+    try:
+        response = page.goto(facebook, wait_until="domcontentloaded", timeout=15000)
+        page.wait_for_timeout(3000)
+        page_text = page.inner_text("body").lower()
+        status = response.status if response else 0
+        if status == 404 or "this content isn't available right now" in page_text:
+            slow(f"{BLUE}  [-] Facebook Page not found (Status: {status}){RESET}")
+        elif "login" in page.url.lower() or "log into facebook" in page_text:
+            slow(f"{BLUE}  [!] {CYAN}Facebook Login required (run login_fb.py){RESET}")
+        elif status == 200:
+            slow(f"{BLUE}  [+] {CYAN}Facebook Page found! {facebook}...{RESET}")
+        else:
+            slow(f"{BLUE}  [+] {CYAN}Facebook Unusual status code: {RESET}{status}")
+    except Exception as e:
+        slow(f"{BLUE}  [+] {CYAN}Facebook Connection Error..{RESET} {e}")
+    try:
+        response = page.goto(tiktok, wait_until="domcontentloaded", timeout=15000)
+        page.wait_for_timeout(2500)
+        page_text = page.inner_text("body").lower()
+        status = response.status if response else 0
+        if status == 404 or any(phrase in page_text for phrase in error_tiktok):
+            slow(f"{BLUE}  [-] Tiktok Page not found (Status: {status}){RESET}")
+        elif status == 200:
+            slow(f"{BLUE}  [+] {CYAN}Tiktok Page found! {tiktok}...{RESET}")
+        else:
+            slow(f"{BLUE}  [+] {CYAN}Tiktok Unusual status code: {RESET}{status}")
+    except Exception as e:
+        slow(f"{BLUE}  [+] {CYAN}Tiktok Connection Error..{RESET} {e}")
+    browser.close()
 scraper = cloudscraper.create_scraper(browser={"browser": "chrome", "platform": "windows", "desktop": True})
 try:
-    response = scraper.get(facebook, headers=headers, timeout=10)
+    response = scraper.get(youtube, timeout=10)
     page_text = response.text.lower()
-    if response.status_code == 404 or any(phrase in page_text for phrase in error_facebook):
-        slow(f"{BLUE}  [-] Facebook Page not found (Status: {response.status_code}){RESET}")
-    elif response.status_code == 200:
-        slow(f"{BLUE}  [+] {CYAN}Facebook Page found! {facebook}...{RESET}")
-    elif response.status_code == 403:
-        slow(f"{BLUE}  [+] {CYAN}Facebook Access blocked by strict protection (403 Forbidden)...{RESET}")
-    else:
-        slow(f"{BLUE}  [+] {CYAN}Facebook Unusual status code: {RESET}{response.status_code}")
-except Exception as e:
-    slow(f"{BLUE}  [+] {CYAN}Facebook Connection Error..{RESET} {e}")
-try:
-    response = scraper.get(tiktok, headers=headers, timeout=10)
-    page_text = response.text.lower()
-    if response.status_code == 404 or any(phrase in page_text for phrase in error_tiktok):
-        slow(f"{BLUE}  [-] Tiktok Page not found (Status: {response.status_code}){RESET}")
-    elif response.status_code == 200:
-        slow(f"{BLUE}  [+] {CYAN}Tiktok Page found! {tiktok}...{RESET}")
-    elif response.status_code == 403:
-        slow(f"{BLUE}  [+] {CYAN}Tiktok Access blocked by strict protection (403 Forbidden)...{RESET}")
-    else:
-        slow(f"{BLUE}  [+] {CYAN}Tiktok Unusual status code: {RESET}{response.status_code}")
-except Exception as e:
-    slow(f"{BLUE}  [+] {CYAN}Tiktok Connection Error..{RESET} {e}")
-try:
-    response = scraper.get(youtube, headers=headers, timeout=10)
-    page_text = response.text.lower()
-    if response.status_code == 404 or any(phrase in page_text for phrase in error_phrases):
+    if response.status_code in (400, 403, 429):
+        slow(f"{BLUE}  [+] {CYAN}Youtube Access blocked by strict protection ({response.status_code})...{RESET}")
+    elif response.status_code == 404 or any(phrase in page_text for phrase in error_phrases):
         slow(f"{BLUE}  [-] Youtube not found (Status: {response.status_code}){RESET}")
     elif response.status_code == 200:
         slow(f"{BLUE}  [+] {CYAN}Youtube Page found! {youtube}...{RESET}")
-    elif response.status_code == 403:
-        slow(f"{BLUE}  [+] {CYAN}Youtube Access blocked by strict protection (403 Forbidden)...{RESET}")
     else:
         slow(f"{BLUE}  [+] {CYAN}Youtube Unusual status code: {RESET}{response.status_code}")
 except Exception as e:
     slow(f"{BLUE}  [+] {CYAN}Youtube Connection Error..{RESET} {e}")
 try:
-    response = scraper.get(reddit, headers=headers, timeout=10)
+    response = scraper.get(reddit, timeout=10)
     page_text = response.text.lower()
-    if response.status_code == 404 or any(phrase in page_text for phrase in error_reddit):
+    if response.status_code in (400, 403, 429):
+        slow(f"{BLUE}  [+] {CYAN}Reddit Access blocked by strict protection ({response.status_code})...{RESET}")
+    elif response.status_code == 404 or any(phrase in page_text for phrase in error_reddit):
         slow(f"{BLUE}  [-] Reddit Page not found (Status: {response.status_code}){RESET}")
     elif response.status_code == 200:
-        slow(f"{BLUE}  [+] {CYAN}Reddit Page found! https://www.reddit.com/user/{inp}...{RESET}")
-    elif response.status_code == 403:
-        slow(f"{BLUE}  [+] {CYAN}Reddit Access blocked by strict protection (403 Forbidden)...{RESET}")
+        slow(f"{BLUE}  [+] {CYAN}Reddit Page found! https://reddit.com{inp}...{RESET}")
     else:
         slow(f"{BLUE}  [+] {CYAN}Reddit Unusual status code: {RESET}{response.status_code}")
 except Exception as e:
     slow(f"{BLUE}  [+] {CYAN}Reddit Connection Error..{RESET} {e}")
 try:
-    response = scraper.get(github, headers=headers, timeout=10)
+    response = scraper.get(github, timeout=10)
     page_text = response.text.lower()
-    if response.status_code == 404 or any(phrase in page_text for phrase in error_phrases):
+    if response.status_code in (400, 403, 429):
+        slow(f"{BLUE}  [+] {CYAN}Github Access blocked by strict protection ({response.status_code})...{RESET}")
+    elif response.status_code == 404 or any(phrase in page_text for phrase in error_phrases):
         slow(f"{BLUE}  [-] {CYAN}Github Page not found (Status: {response.status_code}){RESET}")
     elif response.status_code == 200:
         slow(f"{BLUE}  [+] {CYAN}Github Page found! {github}...{RESET}")
-    elif response.status_code == 403:
-        slow(f"{BLUE}  [+] {CYAN}Github Access blocked by strict protection (403 Forbidden)...{RESET}")
     else:
         slow(f"{BLUE}  [+] {CYAN}Github Unusual status code: {RESET}{response.status_code}")
 except Exception as e:
