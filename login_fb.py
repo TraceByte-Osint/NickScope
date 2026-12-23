@@ -23,9 +23,9 @@ def save_facebook_session():
         page = context.new_page()
         page.goto("https://facebook.com")
         print("Please log in to your Facebook account in the opened browser window.")
-        input("[+] Press ENTER here after you have successfully logged in...")
+        input("Press ENTER here after you have successfully logged in...")
         context.storage_state(path="fb_state.json")
-        print("[+] Session successfully saved to fb_state.json!")
+        print("Session successfully saved to fb_state.json!")
         browser.close()
 if __name__ == "__main__":
     save_facebook_session()
