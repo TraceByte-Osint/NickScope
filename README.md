@@ -1,55 +1,77 @@
-# NickScope v3.0 🔍
+# 🔍 NickScope v3.0
 
-A fast, lightweight Python CLI utility for checking username availability and running OSINT lookups across major social platforms.
+**NickScope** is a fast, lightweight Python OSINT reconnaissance tool designed to check username availability and discover social media profiles across major platforms. 
 
-**NickScope** combines automated HTTP checks with targeted Google Dorks and an interactive browser fallback to find accounts while bypassing basic anti-bot blocks.
+Powered by a **hybrid engine** combining **Playwright** (headless browser for JavaScript-heavy platforms) and **Cloudscraper** (fast HTTP requests with anti-bot bypass), NickScope minimizes false positives and includes an automated Google Dorks & browser search fallback.
 
-## ✨ Key Capabilities
+---
 
-* **Automated HTTP Checks:** Runs background requests via `cloudscraper` and `fake-useragent` to verify profiles without flooding your browser with tabs.
-* **Smart Status & Text Filtering:** Inspects HTTP response codes (`200`, `403`, `404`) and scans page content (including Reddit's JSON endpoint) for missing-account messages to cut down false positives.
-* **Google Dork Queries:** Launches exact-match Google searches for platforms with strict anti-scraping rules.
-* **Interactive Deep Search Fallback:** Prompts `Matches? y/n` after the initial scan—entering `n` opens manual browser search tabs across every platform.
-* **Kali-Style Terminal UI:** Features custom ANSI colors (with native Windows CMD support) and smooth typewriter output.
+## ✨ Features
 
-## 🌐 Covered Platforms
+* **Hybrid Checking Engine:**
+  * **Playwright (Headless Chromium):** Accurately parses dynamic JavaScript pages like **Facebook** and **TikTok** without false positives.
+  * **Cloudscraper:** Fast verification for **YouTube**, **Reddit** (via JSON API), and **GitHub**.
+* **Optional Facebook Session Support (`login_fb.py`):** Save your Facebook session cookies locally (`fb_state.json`) to bypass login walls and inspect profiles directly.
+* **Automated Google Dorks:** Automatically runs targeted `site:` queries for **Instagram**, **X (Twitter)**, **VK**, and global web search.
+* **Deep Browser Search Fallback:** If initial checks don't match, press `n` to launch internal platform searches across 9+ websites.
+* **Cross-Platform CLI:** Clean ANSI-colored terminal interface with smooth typewriter animations for Linux (Debian/Kali/Ubuntu) and Windows.
 
-### Automated HTTP Check + Browser Fallback:
-* **Facebook** (Direct profile check + internal search)
-* **TikTok** (Direct `@username` check + user search)
-* **YouTube** (Direct `@username` check + channel search)
-* **Reddit** (JSON metadata endpoint + Google Dork)
-* **GitHub** (Direct profile check + Google Dork)
+---
 
-### Google Dork Tabs:
-* **Instagram** (`site:instagram.com`)
-* **X / Twitter** (`site:x.com`)
-* **VK** (`site:vk.ru`)
-* **Global Search** (Exact-match web search)
+## 🛠️ Installation
 
-## 🚀 Setup & Usage
-
-1. **Clone the repo:**
+1. **Clone the repository:**
    ```bash
-   git clone https://github.com/TraceByte-Osint/NickScope
+   git clone https://github.com
    cd NickScope
    ```
 
-2. **Install dependencies:**
+2. **Create and activate a virtual environment (Recommended):**
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
+
+3. **Install dependencies:**
    ```bash
    pip install -r requirements.txt
+   playwright install chromium
    ```
 
-3. **Run the script:**
+---
+
+## 🚀 Usage
+
+### Standard Mode
+Run the main reconnaissance script and enter the target username:
+```bash
+python3 main.py
+```
+
+### Optional: Facebook Session Setup (Recommended for Facebook checks)
+Because Facebook restricts unauthenticated requests behind a login wall, you can save a session once to enable direct profile checks:
+1. Run the authentication helper:
    ```bash
-   python main.py
+   python3 login_fb.py
    ```
-   *(Use `python3 main.py` on Linux or macOS)*
+2. Log in to Facebook in the opened browser window *(Tip: use a secondary/research account for OSINT tasks)*.
+3. Press **Enter** in your terminal to save the session to `fb_state.json`.
+4. Run `python3 main.py` as usual — NickScope will automatically detect and load `fb_state.json`.
 
-4. **Type the target username** at the prompt to start the automated checks and open search tabs.
+*(Note: `fb_state.json` is listed in `.gitignore` so your personal session cookies are never uploaded to GitHub).*
 
-## ⚠ Disclaimer
+---
 
-This project is intended **strictly for educational purposes and ethical OSINT research**. The author assumes no liability for misuse of this tool.
+## 📦 Requirements
 
-**Created by TraceByte**
+Make sure your `requirements.txt` contains:
+```text
+cloudscraper
+playwright
+```
+
+---
+
+## ⚠️ Disclaimer
+
+This tool is created for **educational purposes and authorized OSINT research only**. The author (**TraceByte**) is not responsible for any misuse or violation of platform Terms of Service. Always respect privacy laws and platform guidelines.
